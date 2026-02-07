@@ -1,6 +1,15 @@
-# Volta
-export VOLTA_HOME="$HOME/.volta"
-export PATH="$VOLTA_HOME/bin:$PATH"
+# Claude Code
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS=64000
+alias cl='claude'
+
+# Homebrew
+export PATH="/opt/homebrew/bin:$PATH"
+
+# GNU coreutils (timeout, etc.)
+export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
+
+# fnm (Fast Node Manager)
+eval "$(fnm env --use-on-cd --shell zsh)"
 
 # bun completions
 [ -s "/Users/zachcaceres/.bun/_bun" ] && source "/Users/zachcaceres/.bun/_bun"

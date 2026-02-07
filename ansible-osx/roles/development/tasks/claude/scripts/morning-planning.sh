@@ -2,8 +2,8 @@
 # Morning Planning Launcher for Claude Code
 # Runs headless prep work, then opens Ghostty with interactive session
 
-# Set PATH for launchd environment (claude via bun, node via volta)
-export PATH="$HOME/.bun/bin:$HOME/.volta/bin:$PATH"
+# Set PATH for launchd environment (claude via homebrew, plus bun and volta)
+export PATH="/opt/homebrew/bin:$HOME/.bun/bin:$HOME/.volta/bin:$PATH"
 
 VAULT_DIR="$HOME/obsidian-vault-zach-person"
 GHOSTTY="/Applications/Ghostty.app/Contents/MacOS/ghostty"

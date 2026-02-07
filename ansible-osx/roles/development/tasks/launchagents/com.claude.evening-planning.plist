@@ -7,7 +7,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/bash</string>
-        <string>~/.claude/scripts/evening-planning.sh</string>
+        <string>/Users/zachcaceres/.claude/scripts/evening-planning.sh</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>

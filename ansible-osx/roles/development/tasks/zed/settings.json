@@ -28,8 +28,8 @@
     },
     "default_profile": "ask",
     "default_model": {
-      "provider": "ollama",
-      "model": "gemma3:latest"
+      "provider": "zed.dev",
+      "model": "claude-sonnet-4-5"
     },
     "language_models": {
       "zed.dev": {

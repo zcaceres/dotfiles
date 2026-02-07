@@ -1,80 +1,43 @@
 {
-  "editor.renderIndentGuides": true,
-  "editor.renderWhitespace": "boundary",
-  "editor.renderControlCharacters": false,
-  "editor.rulers": [80],
-  "editor.trimAutoWhitespace": false,
-  "editor.wordWrap": "on",
-  "files.trimTrailingWhitespace": true,
-  "files.insertFinalNewline": true,
-  "files.associations": {
-    ".gitignore": "shellscript"
-  },
-  "emmet.syntaxProfiles": {
-    "javascript": "jsx"
-  },
-  "window.title": "${activeEditorMedium}${separator}${rootName}",
-  "atomKeymap.promptV3Features": true,
-  "editor.multiCursorModifier": "ctrlCmd",
-  "editor.formatOnPaste": true,
-  "workbench.startupEditor": "newUntitledFile",
-  "editor.minimap.enabled": false,
-  "editor.tabSize": 2,
-  "workbench.sideBar.location": "left",
-  "workbench.colorTheme": "Tomorrow Night Blue",
-  "debug.node.autoAttach": "off",
-  "window.reopenFolders": "all",
-  "explorer.confirmDragAndDrop": false,
-  "terminal.external.osxExec": "iTerm.app",
-  "breadcrumbs.enabled": true,
-  "materialTheme.accent": "Remove accents",
-  "workbench.colorCustomizations": {},
-  "terminal.integrated.confirmOnExit": true,
-  "zenMode.restore": true,
-  "window.restoreFullscreen": true,
-  "editor.detectIndentation": false,
+  "workbench.iconTheme": "vscode-great-icons",
+  "workbench.colorTheme": "2077",
   "[javascript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "[json]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
-  },
-  "gitlens.hovers.currentLine.over": "line",
-  "[jsonc]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
-  },
-  "diffEditor.ignoreTrimWhitespace": true,
-  "[markdown]": {},
-  "editor.snippetSuggestions": "top",
-  "editor.tabCompletion": "onlySnippets",
-  "editor.fontFamily": "'JetBrains Mono', Menlo, Monaco, 'Courier New', monospace",
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "liveshare.presence": true,
-  "terminal.integrated.inheritEnv": false,
-  "search.exclude": {
-    "**/dist": true
-  },
-  "[python]": {
-    "editor.defaultFormatter": "ms-python.python"
-  },
-  "jupyter.sendSelectionToInteractiveWindow": true,
-  "workbench.editorAssociations": {
-    "*.ipynb": "jupyter.notebook.ipynb"
-  },
-  "python.showStartPage": false,
-  "grok.serverUrl": "https://cp.api.trygrok.com",
-  "grok.email": "zachcaceres@04cec0fe-0e45-529f-afdd-88b421bea019.grok",
-  "jupyter.alwaysTrustNotebooks": true,
   "zenMode.hideLineNumbers": false,
-  "workbench.editor.showTabs": false,
+  "explorer.confirmDragAndDrop": false,
+  "editor.inlineSuggest.enabled": true,
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "svelte.enable-ts-plugin": true,
+  "workbench.startupEditor": "none",
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "npm.keybindingsChangedWarningShown": true,
+  "eslint.alwaysShowStatus": true,
+  "eslint.lintTask.enable": true,
+  "editor.wordWrap": "on",
+  "arduino.useArduinoCli": true,
+  "diffEditor.ignoreTrimWhitespace": false,
+  "[css]": {
+    "editor.defaultFormatter": "vscode.css-language-features"
+  },
   "window.zoomLevel": 1,
-  "editor.maxTokenizationLineLength": 40000,
-  "mssql.connections": [
-    {
-      "server": "{{put-server-name-here}}",
-      "database": "{{put-database-name-here}}",
-      "user": "{{put-username-here}}",
-      "password": ""
-    }
-  ]
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "editor.formatOnSave": true,
+  "javascript.updateImportsOnFileMove.enabled": "always"
 }

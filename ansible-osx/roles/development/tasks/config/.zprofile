@@ -138,7 +138,7 @@ prompt_git() {
     fi
 
     # Get the short symbolic ref.
-    # If HEAD isn’t a symbolic ref, get the short SHA for the latest commit
+    # If HEAD isn't a symbolic ref, get the short SHA for the latest commit
     # Otherwise, just give up.
     branchName="$(git symbolic-ref --quiet --short HEAD 2>/dev/null ||
       git rev-parse --short HEAD 2>/dev/null ||
@@ -296,4 +296,6 @@ alias 'md'='magic_diff'
 
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-
+# NOTE: API keys should be stored separately (e.g., in ~/.env or a secrets manager)
+# Source API keys if the file exists:
+# [[ -s ~/.env ]] && source ~/.env
