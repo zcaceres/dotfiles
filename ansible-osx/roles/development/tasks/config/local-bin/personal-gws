@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+unset GOOGLE_WORKSPACE_CLI_TOKEN GOOGLE_WORKSPACE_CLI_CLIENT_ID GOOGLE_WORKSPACE_CLI_CLIENT_SECRET
+if [[ "${1:-}" == auth ]]; then
+  printf '%s\n' 'Use personal-gws-login to renew Google consent. Credentials are managed in 1Password.' >&2
+  exit 2
+fi
+OP_ACCOUNT="${PERSONAL_GWS_OP_ACCOUNT:-my.1password.com}"
+OP_CREDENTIALS_REF="${PERSONAL_GWS_OP_CREDENTIALS_REF:-op://Private/personal-gws Google account/credentials_json}"
+export GOOGLE_WORKSPACE_CLI_CONFIG_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/personal-gws"
+mkdir -p "$GOOGLE_WORKSPACE_CLI_CONFIG_DIR"
+chmod 700 "$GOOGLE_WORKSPACE_CLI_CONFIG_DIR"
+GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE=<(op read --account "$OP_ACCOUNT" "$OP_CREDENTIALS_REF") /opt/homebrew/bin/gws "$@"

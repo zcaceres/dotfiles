@@ -17,7 +17,7 @@
     value: 1
     state: present
 
-#  defaults write com.apple.screencaptureui "thumbnailExpiration" -float 30
+# defaults write com.apple.screencaptureui "thumbnailExpiration" -float 15
 - name: Set Screenshot Thumbnail Expiration
   community.general.osx_defaults:
     domain: com.apple.screencaptureui
@@ -64,7 +64,7 @@
     domain: com.apple.dock
     key: tilesize
     type: int
-    value: 35
+    value: 32
     state: present
 
 - name: Disable Dock Magnification
@@ -96,49 +96,221 @@
   shell: killall Dock
   ignore_errors: true
 
-- name: Install XCode
+- name: Install Xcode Command Line Tools
   shell: xcode-select --install
   ignore_errors: true
 
 - name: Install Rust
   shell: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > /tmp/install_rust && /usr/bin/env bash /tmp/install_rust -y --no-modify-path
+  args:
+    creates: ~/.cargo/bin/cargo
 
 - name: Install UV (Python Package Manager)
   shell: curl -LsSf https://astral.sh/uv/install.sh | sh
+  args:
+    creates: ~/.local/bin/uv
 
-- name: Install Bun runtime
-  shell: brew tap oven-sh/bun
+- name: Tap Homebrew Repositories
+  community.general.homebrew_tap:
+    name:
+      - oven-sh/bun
+      - satococoa/tap
+      - stripe/stripe-cli
+      - zcaceres/tap
+    state: present
 
 - name: Homebrew Install Tools
   community.general.homebrew:
-    name: ack,ansible,awscli,cloc,cmake,coreutils,csvkit,dua-cli,exiftool,fd,figlet,fnm,fzf,gh,gifsicle,git-filter-repo,git-lfs,gitleaks,glow,helix,htop,httpx,hub,iftop,igrep,imagemagick,jinja2-cli,jq,just,katana,lazygit,libpq,llm,lynx,mas,mask,mkcert,mosh,neovim,nmap,nvm,ocrmypdf,oven-sh/bun/bun,pandoc,parallel,pdfgrep,pipx,pnpm,postgresql@14,presenterm,python@3.11,qsv,rabbitmq,redis,ripgrep-all,scc,shellcheck,slides,sox,spotify_player,subfinder,telnet,terminal-notifier,tig,tokei,trash,w3m,watch,wget,yarn,yazi,yt-dlp,zellij,zoxide,zsh
+    name:
+      - ack
+      - agent-browser
+      - ansible
+      - awscli
+      - cloc
+      - cmake
+      - coreutils
+      - csvkit
+      - d2
+      - deno
+      - dua-cli
+      - exiftool
+      - fd
+      - ffmpeg
+      - figlet
+      - fnm
+      - fzf
+      - gh
+      - gifsicle
+      - git-delta
+      - git-filter-repo
+      - git-lfs
+      - gitleaks
+      - glow
+      - googleworkspace-cli
+      - helix
+      - htop
+      - hugo
+      - icann-rdap
+      - iftop
+      - igrep
+      - imagemagick
+      - jinja2-cli
+      - jj
+      - jq
+      - just
+      - katana
+      - lazygit
+      - libpq
+      - llm
+      - mas
+      - mask
+      - mkcert
+      - mosh
+      - neovim
+      - nmap
+      - ocrmypdf
+      - oven-sh/bun/bun
+      - pandoc
+      - parallel
+      - pdfgrep
+      - pgvector
+      - pipx
+      - pkgconf
+      - pnpm
+      - postgresql@18
+      - pulumi
+      - python@3.11
+      - python@3.13
+      - qrencode
+      - qsv
+      - ripgrep-all
+      - satococoa/tap/wtp
+      - scc
+      - scorecard
+      - shellcheck
+      - sox
+      - spotify_player
+      - stripe/stripe-cli/stripe
+      - subfinder
+      - telnet
+      - terminal-notifier
+      - tig
+      - tokei
+      - trash
+      - tree
+      - vcpkg
+      - vnstat
+      - watch
+      - wget
+      - yarn
+      - yazi
+      - yt-dlp
+      - zcaceres/tap/spotify-cli
+      - zellij
+      - zoxide
+      - zsh
     state: present
 
 - name: Install Node with fnm
-  shell: fnm install --lts && fnm use lts-latest
-  become: true
+  shell: |
+    export PATH="/opt/homebrew/bin:$PATH"
+    fnm install --lts
+    fnm default lts-latest
 
 - name: (Bun) Install Global Dependencies
-  shell: bun add -g carbon-now-cli cowsay @anthropic-ai/claude-code @google/gemini-cli
-  become: true
+  shell: |
+    export PATH="/opt/homebrew/bin:$HOME/.bun/bin:$PATH"
+    bun add -g @linear/import @mermaid-js/mermaid-cli hunkdiff swc vercel @google/gemini-cli linear-cli
 
 - name: Secure NPM
-  shell: npm config set ignore-scripts true
-  become: true
+  shell: |
+    export PATH="/opt/homebrew/bin:$PATH"
+    eval "$(fnm env)"
+    npm config set ignore-scripts true
 
 - name: Install Homebrew - Apps
   community.general.homebrew_cask:
-    name: 1password,android-file-transfer,audacity,brave-browser,cap,chromium,claude-code,codex,discord,elgato-control-center,figma,firefox,gcloud-cli,ghostty,github,google-chrome,google-chrome@canary,google-cloud-sdk,google-earth-pro,imageoptim,iterm2,kindle,monodraw,ngrok,notion,obs,obsidian,onlyoffice,ollama,ollama-app,playdate-mirror,postico,postman,private-internet-access,signal,sizzy,slack,spotify,steam,superhuman,superwhisper,telegram,whatsapp
+    name:
+      - 1password
+      - 1password-cli
+      - android-file-transfer
+      - anki
+      - audacity
+      - brave-browser
+      - cap
+      - chatgpt
+      - claude
+      - codex
+      - discord
+      - docker-desktop
+      - dotnet-sdk
+      - elgato-control-center
+      - figma
+      - firefox
+      - gcloud-cli
+      - ghostty
+      - github
+      - godot
+      - google-chrome
+      - google-chrome@canary
+      - google-earth-pro
+      - imageoptim
+      - iterm2
+      - linear-linear
+      - meld
+      - monodraw
+      - ngrok
+      - notion
+      - obs
+      - obsidian
+      - ollama-app
+      - onlyoffice
+      - playdate-mirror
+      - postico
+      - private-internet-access
+      - signal
+      - sizzy
+      - slack
+      - spotify
+      - steam
+      - superhuman
+      - superwhisper
+      - telegram
+      - whatsapp
+      - zed@preview
+      - zoom
     state: present
   ignore_errors: true
 
 - name: Install Python with UV
-  shell: uv python install
-  become: true
+  shell: |
+    export PATH="$HOME/.local/bin:$PATH"
+    uv python install
 
 - name: Install Python CLI Tools with UV
-  shell: uv tool install poetry && uv tool install subdominator && uv tool install wappalyzer && uv tool install csvkit
-  become: true
+  shell: |
+    export PATH="$HOME/.local/bin:$PATH"
+    uv tool install markitdown
+    uv tool install poetry
+    uv tool install scfw
+    uv tool install subdominator
+    uv tool install wappalyzer
+
+- name: Ensure Config Directories Exist
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - ~/.config/zed
+    - ~/.config/jj
+    - ~/.config/spotify-player
+    - ~/.config/gh
+    - ~/.gemini
+    - ~/.codex
+    - ~/.local/bin
+    - ~/.claude
+    - ~/Library/Application Support/com.mitchellh.ghostty
 
 - name: Copy Gitconfig
   copy:
@@ -171,40 +343,75 @@
     src: ./config/.zprofile
     dest: ~/.zprofile
 
-- name: Copy ZED Prefs
+- name: Copy Zed Prefs
   copy:
-    src: "./zed/settings.json"
-    dest: "~/.config/zed/settings.json"
+    src: ./zed/settings.json
+    dest: ~/.config/zed/settings.json
 
-# VSCode tasks removed - using Zed as primary editor
-# If you need VSCode, uncomment below:
-# - name: Copy VSCode Prefs Part I
-#   copy:
-#     src: ./files/vscode/keybindings.json
-#     dest: $HOME/Library/Application\ Support/Code/User/keybindings.json
-#
-# - name: Copy VSCode Prefs Part II
-#   copy:
-#     src: ./files/vscode/settings.json
-#     dest: $HOME/Library/Application\ Support/Code/User/settings.json
-#
-# - name: Install VSCode Extensions
-#   shell: cat ~/dotfiles/ansible-osx/roles/development/files/vscode/vs-code-extensions | xargs -I _ code --install-extension _
+- name: Copy Ghostty Config
+  copy:
+    src: ./config/ghostty/config
+    dest: ~/Library/Application Support/com.mitchellh.ghostty/config
+
+- name: Copy Jujutsu Config
+  copy:
+    src: ./config/jj/config.toml
+    dest: ~/.config/jj/config.toml
+
+- name: Copy Spotify Player Config
+  copy:
+    src: ./config/spotify-player/app.toml
+    dest: ~/.config/spotify-player/app.toml
+
+- name: Copy GitHub CLI Config
+  copy:
+    src: ./config/gh/config.yml
+    dest: ~/.config/gh/config.yml
+
+- name: Copy Gemini CLI Settings
+  copy:
+    src: ./config/gemini/settings.json
+    dest: ~/.gemini/settings.json
+
+- name: Copy Codex CLI Config
+  copy:
+    src: ./config/codex/config.toml
+    dest: ~/.codex/config.toml
+
+- name: Copy Google Workspace CLI Wrapper Scripts
+  copy:
+    src: ./config/local-bin/
+    dest: ~/.local/bin/
+    mode: '0700'
 
 - name: Install Cargo Deps
-  shell: source $HOME/.cargo/env && cargo install ripgrep git-delta fd-find eza procs bottom tealdeer hyperfine du-dust grex sd xh zellij starship bat
-  become: true
+  shell: |
+    source "$HOME/.cargo/env"
+    cargo install ripgrep eza procs bottom tealdeer hyperfine du-dust grex sd xh starship bat ironclaw ytop
 
 - name: Update TLDR Cache
-  shell: tldr --update
+  shell: |
+    export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
+    tldr --update
 
 - name: Install browserslist
-  shell: bunx browserslist && bunx update-browserslist-db@latest
+  shell: |
+    export PATH="/opt/homebrew/bin:$HOME/.bun/bin:$PATH"
+    bunx browserslist && bunx update-browserslist-db@latest
 
-- name: Install LLM CLI Plugins
-  shell: llm plugins install llm-gemini && llm plugins install llm-claude && echo 'Use the llm keys set command to set API keys for your LLM providers'
+- name: Install GitHub CLI Extensions
+  shell: |
+    export PATH="/opt/homebrew/bin:$PATH"
+    gh extension install github/gh-copilot || true
+    gh extension install github/gh-stack || true
+  ignore_errors: true
 
-# Claude Code Configuration
+# Claude Code Configuration (native installer)
+- name: Install Claude Code
+  shell: curl -fsSL https://claude.ai/install.sh | bash
+  args:
+    creates: ~/.local/bin/claude
+
 - name: Clone claude-config repository
   git:
     repo: https://github.com/zachcaceres/claude-config.git
@@ -212,16 +419,10 @@
     update: yes
   ignore_errors: true
 
-- name: Create ~/.claude directory
-  file:
-    path: ~/.claude
-    state: directory
-    mode: '0755'
-
-- name: Copy machine-specific Claude settings
+- name: Copy Claude CLAUDE.md
   copy:
-    src: ./claude/settings.local.json
-    dest: ~/.claude/settings.local.json
+    src: ./claude/CLAUDE.md
+    dest: ~/.claude/CLAUDE.md
 
 - name: Copy Claude skills from claude-config
   copy:
@@ -244,33 +445,9 @@
     remote_src: yes
   ignore_errors: true
 
-- name: Create Claude scripts directory
-  file:
-    path: ~/.claude/scripts
-    state: directory
-    mode: '0755'
-
-- name: Copy Claude planning scripts
-  copy:
-    src: ./claude/scripts/
-    dest: ~/.claude/scripts/
-    mode: '0755'
-
-# Launch Agents for Claude automations
-- name: Copy Claude morning planning launch agent
-  copy:
-    src: ./launchagents/com.claude.morning-planning.plist
-    dest: ~/Library/LaunchAgents/com.claude.morning-planning.plist
-
-- name: Copy Claude evening planning launch agent
-  copy:
-    src: ./launchagents/com.claude.evening-planning.plist
-    dest: ~/Library/LaunchAgents/com.claude.evening-planning.plist
-
-- name: Load Claude morning planning agent
-  shell: launchctl load ~/Library/LaunchAgents/com.claude.morning-planning.plist
-  ignore_errors: true
-
-- name: Load Claude evening planning agent
-  shell: launchctl load ~/Library/LaunchAgents/com.claude.evening-planning.plist
+# Cross-agent skills (~/.agents/skills)
+- name: Install Cross-Agent Skills
+  shell: |
+    export PATH="/opt/homebrew/bin:$HOME/.bun/bin:$PATH"
+    bunx skills add https://github.com/zcaceres/skills --skill pr eli5 nano-banana-generator -g -y
   ignore_errors: true

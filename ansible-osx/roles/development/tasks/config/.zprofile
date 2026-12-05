@@ -161,11 +161,28 @@ alias yarn-update="curl --compressed -o- -L https://yarnpkg.com/install.sh | bas
 alias man="echo 'You should consider using tldr instead' && man $1"
 alias doc='docker-compose'
 alias dockerclean='docker system prune -f & docker volume prune -f'
-alias brewup='tldr --update && bun upgrade --stable && bun update -g && softwareupdate -l && brew update; brew upgrade --require-sha; brew cleanup; brew doctor; bun upgrade; brew upgrade --casks --greedy --require-sha --dry-run'
+
+# Update everything EXCEPT casks, then list casks with updates so you can choose.
+# brew upgrade now touches casks too by default, so scope it to --formula.
+brewup() {
+  tldr --update && bun upgrade --stable && softwareupdate -l && brew update
+  brew upgrade --formula
+  brew cleanup
+  brew autoremove
+  brew doctor
+  echo
+  echo "==> Casks with updates available (NOT upgraded automatically):"
+  brew outdated --cask --verbose
+  echo
+  echo "    Upgrade one:  brew upgrade --cask <name>"
+  echo "    Upgrade all:  brew upgrade --cask"
+  echo "    Include self-updating apps: add --greedy to either"
+}
+
 alias pythonup='pip install --upgrade pip; pip list --outdated --format=freeze | grep -v '^\-e' | cut -d = -f 1 | xargs -n1 pip install -U'
 alias sourceme='. ~/.zprofile'
-# serve current directory on port 80
-alias servedir='python -m http.server 8080'
+# serve current directory on port 8080
+alias servedir='python3 -m http.server 8080'
 alias c='clear'
 
 # Cargo (needed before eza alias)
@@ -193,7 +210,6 @@ alias grba='git rebase --abort'
 alias grbc='git rebase --continue'
 alias grbd='git rebase develop'
 alias grbi='git rebase -i'
-alias grbm='git rebase $(git_main_branch)'
 alias grbs='git rebase --skip'
 alias grev='git revert'
 alias grh='git reset'
@@ -201,7 +217,6 @@ alias grhh='git reset --hard'
 alias grm='git rm'
 alias grmc='git rm --cached'
 alias grmv='git remote rename'
-alias groh='git reset origin/$(git_current_branch) --hard'
 alias grrm='git remote remove'
 alias grs='git restore'
 alias grset='git remote set-url'
@@ -216,7 +231,6 @@ alias gsi='git submodule init'
 alias gsps='git show --pretty=short --show-signature'
 alias gsr='git svn rebase'
 alias gss='git status -s'
-alias gst='git status'
 alias gsta='git stash push'
 alias gstaa='git stash apply'
 alias gstall='git stash --all'
@@ -239,63 +253,19 @@ alias gupav='git pull --rebase --autostash -v'
 alias v='vi'
 alias b='bun'
 alias copilot='gh copilot'
-alias spot='ncspot'
-
-copilot_what-the-shell() {
-  TMPFILE=$(mktemp)
-  trap 'rm -f $TMPFILE' EXIT
-  if /opt/homebrew/bin/github-copilot-cli what-the-shell "$@" --shellout $TMPFILE; then
-    if [ -e "$TMPFILE" ]; then
-      FIXED_CMD=$(cat $TMPFILE)
-      print -s "$FIXED_CMD"
-      eval "$FIXED_CMD"
-    else
-      echo "Apologies! Extracting command failed"
-    fi
-  else
-    return 1
-  fi
-}
-alias '??'='copilot_what-the-shell'
-
-copilot_git-assist() {
-  TMPFILE=$(mktemp)
-  trap 'rm -f $TMPFILE' EXIT
-  if /opt/homebrew/bin/github-copilot-cli git-assist "$@" --shellout $TMPFILE; then
-    if [ -e "$TMPFILE" ]; then
-      FIXED_CMD=$(cat $TMPFILE)
-      print -s "$FIXED_CMD"
-      eval "$FIXED_CMD"
-    else
-      echo "Apologies! Extracting command failed"
-    fi
-  else
-    return 1
-  fi
-}
-alias 'git?'='copilot_git-assist'
-
-copilot_gh-assist() {
-  TMPFILE=$(mktemp)
-  trap 'rm -f $TMPFILE' EXIT
-  if /opt/homebrew/bin/github-copilot-cli gh-assist "$@" --shellout $TMPFILE; then
-    if [ -e "$TMPFILE" ]; then
-      FIXED_CMD=$(cat $TMPFILE)
-      print -s "$FIXED_CMD"
-      eval "$FIXED_CMD"
-    else
-      echo "Apologies! Extracting command failed"
-    fi
-  else
-    return 1
-  fi
-}
-alias 'gh?'='copilot_gh-assist'
-alias 'wts'='copilot_what-the-shell'
 alias 'md'='magic_diff'
 
+# Homebrew: opt out of analytics + silence the post-command "hint:" noise
+export HOMEBREW_NO_ANALYTICS=1
+export HOMEBREW_NO_ENV_HINTS=1
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# NOTE: API keys should be stored separately (e.g., in ~/.env or a secrets manager)
+# fnm (Fast Node Manager) - also in .zshrc, but needed here for non-interactive shells
+eval "$(fnm env --use-on-cd --shell zsh)"
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+# NOTE: API keys should be stored separately (e.g., in ~/.env or 1Password)
 # Source API keys if the file exists:
 # [[ -s ~/.env ]] && source ~/.env

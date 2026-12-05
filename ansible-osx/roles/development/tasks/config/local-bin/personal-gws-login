@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Renew personal-gws consent and update its 1Password credential item.
+
+Configure via environment variables (e.g. in ~/.env):
+  PERSONAL_GWS_OP_ACCOUNT          1Password account (default: my.1password.com)
+  PERSONAL_GWS_OP_VAULT            1Password vault (default: Private)
+  PERSONAL_GWS_OP_CLIENT_ITEM      1Password item holding client_id & client_secret
+  PERSONAL_GWS_OP_CREDENTIAL_ITEM  1Password item to update (default: personal-gws Google account)
+  PERSONAL_GWS_EMAIL               Google account email stored on the item (optional)
+"""
+import json
+import os
+import re
+import subprocess
+import tempfile
+
+OP_ACCOUNT = os.environ.get('PERSONAL_GWS_OP_ACCOUNT', 'my.1password.com')
+OP_VAULT = os.environ.get('PERSONAL_GWS_OP_VAULT', 'Private')
+OP_CLIENT_ITEM = os.environ.get('PERSONAL_GWS_OP_CLIENT_ITEM', '')
+OP_CREDENTIAL_ITEM = os.environ.get('PERSONAL_GWS_OP_CREDENTIAL_ITEM', 'personal-gws Google account')
+ACCOUNT_EMAIL = os.environ.get('PERSONAL_GWS_EMAIL', '')
+
+if not OP_CLIENT_ITEM:
+    raise SystemExit('Set PERSONAL_GWS_OP_CLIENT_ITEM to your 1Password OAuth client item ID or title.')
+
+SCOPES = ','.join('https://www.googleapis.com/auth/' + s for s in
+                  ['gmail.readonly', 'calendar', 'drive', 'presentations', 'spreadsheets'])
+with tempfile.TemporaryDirectory(prefix='personal-gws-') as config:
+    env = dict(os.environ)
+    for key in ['GOOGLE_WORKSPACE_CLI_TOKEN', 'GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE']:
+        env.pop(key, None)
+    env.update(
+        GOOGLE_WORKSPACE_CLI_CONFIG_DIR=config,
+        GOOGLE_WORKSPACE_CLI_CLIENT_ID=f'op://{OP_VAULT}/{OP_CLIENT_ITEM}/client_id',
+        GOOGLE_WORKSPACE_CLI_CLIENT_SECRET=f'op://{OP_VAULT}/{OP_CLIENT_ITEM}/client_secret',
+    )
+    # OAuth client IDs are public identifiers. Resolve this one separately so
+    # op run does not mask the client_id parameter in the authorization URL.
+    # The client secret remains an op:// reference, resolved and masked by op run.
+    client_id_result = subprocess.run(
+        ['op', 'read', env['GOOGLE_WORKSPACE_CLI_CLIENT_ID'],
+         '--account', OP_ACCOUNT],
+        env=env, text=True, capture_output=True)
+    if client_id_result.returncode:
+        raise SystemExit('OAuth client ID lookup failed; no secret output displayed.')
+    client_id = client_id_result.stdout.strip()
+    if not re.fullmatch(r'[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com', client_id):
+        raise SystemExit('Invalid Google OAuth client ID; no secret output displayed.')
+    env['GOOGLE_WORKSPACE_CLI_CLIENT_ID'] = client_id
+    subprocess.run(['op', 'run', '--account', OP_ACCOUNT, '--',
+                    '/opt/homebrew/bin/gws', 'auth', 'login', '--scopes', SCOPES],
+                   env=env, check=True)
+    result = subprocess.run(['/opt/homebrew/bin/gws', 'auth', 'export', '--unmasked'],
+                            env=env, text=True, capture_output=True)
+    if result.returncode:
+        raise SystemExit('Credential export failed; no secret output displayed.')
+    credential = json.loads(result.stdout)
+    fields = [{'id': 'credentials_json', 'label': 'credentials_json',
+               'type': 'CONCEALED', 'value': json.dumps(credential)}]
+    if ACCOUNT_EMAIL:
+        fields.append({'id': 'account', 'label': 'account', 'type': 'STRING', 'value': ACCOUNT_EMAIL})
+    item = {'title': 'personal-gws Google account', 'category': 'API_CREDENTIAL', 'fields': fields}
+    saved = subprocess.run(['op', 'item', 'edit', OP_CREDENTIAL_ITEM,
+                            '--account', OP_ACCOUNT, '--vault', OP_VAULT,
+                            '--format', 'json'], input=json.dumps(item),
+                           text=True, capture_output=True)
+    if saved.returncode:
+        raise SystemExit('1Password update failed. Run personal-gws-login again; no secrets displayed.')
+print('personal-gws credentials renewed and saved in 1Password.')
