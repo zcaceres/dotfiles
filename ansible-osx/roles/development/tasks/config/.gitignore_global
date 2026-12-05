@@ -21,3 +21,5 @@ Thumbs.db
 # IDE files
 .idea
 .vscode
+
+**/.claude/settings.local.json

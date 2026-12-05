@@ -1,0 +1,8 @@
+# Ghostty configuration
+# Run `ghostty +show-config --default --docs` to view all options.
+
+theme=TokyoNight Night
+
+font-family=Andale Mono
+font-size=20
+keybind = shift+enter=text:\n

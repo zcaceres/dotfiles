@@ -146,7 +146,7 @@ if $COLORTERM == 'gnome-terminal'
 endif
 
 try
-    colorscheme desert
+    colorscheme desert-night
 catch
 endtry
 
